@@ -54,7 +54,7 @@
     <aside style="background-image: url(img/profile_big.jpg);"></aside>
     <main>
       <h1 class="mb-4">Get in Touch</h1>
-      <p class="mb-4">I'd love to hear from you. If you're working on frontier AI safety, evaluation, measurement, or governance, I'd especially like to hear from you. Or if you want to collaborate on research or just say hello, feel free to reach out.</p>
+      <p class="mb-4">I'd love to hear from you, especially if you're working on frontier AI safety, evaluation, measurement, or governance. Or if you want to collaborate on research or just say hello, feel free to reach out.</p>
 
       <p class="mb-5">
         <a href="https://www.linkedin.com/in/ian-eisenberg-aa17b594/" class="mr-3 fa fa-linkedin fa-2x"></a>
@@ -64,23 +64,25 @@
         <a href="https://www.instagram.com/ianweisenberg/" class="mr-3 fa fa-instagram fa-2x"></a>
       </p>
 
-      <form class="contact-form fade-in" id="contact-form" action="https://docs.google.com/forms/d/e/1FAIpQLSeCHAQWcjh4BvSUpt6UZLGun6pru5c5IhKR7Rmko5Q7i8tTWw/formResponse" method="POST" target="hidden_iframe">
+      <form class="contact-form fade-in" id="contact-form" action="https://docs.google.com/forms/d/e/1FAIpQLSeCHAQWcjh4BvSUpt6UZLGun6pru5c5IhKR7Rmko5Q7i8tTWw/formResponse" method="POST">
+        <!-- The Google Form has a single question (entry.1858477453). The script
+             below packs name, email and message into it. -->
         <div class="form-group">
           <label for="name">Name</label>
-          <input type="text" id="name" name="entry.2005620554" required>
+          <input type="text" id="name" autocomplete="name" required>
         </div>
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" name="entry.1045781291" required>
+          <input type="email" id="email" autocomplete="email" required>
         </div>
         <div class="form-group">
           <label for="message">Message</label>
-          <textarea id="message" name="entry.839337160" required></textarea>
+          <textarea id="message" name="entry.1858477453" required></textarea>
         </div>
         <button type="submit" id="submit-btn">Send Message</button>
-        <p class="form-success" style="display:none; color:#2ecc71; margin-top:1rem;">Thanks! Your message has been sent.</p>
+        <p class="form-success" role="status" style="display:none; margin-top:1rem;">Thanks! Your message is on its way.</p>
+        <p class="form-error" role="alert" style="display:none; color:#c0392b; margin-top:1rem;">Your message couldn't be sent. Please try again, or reach me on <a href="https://www.linkedin.com/in/ian-eisenberg-aa17b594/">LinkedIn</a>.</p>
       </form>
-      <iframe name="hidden_iframe" style="display:none;"></iframe>
     </main>
   </div>
 
@@ -108,18 +110,35 @@
       // Handle form submission
       var form = document.getElementById('contact-form');
       var btn = document.getElementById('submit-btn');
-      var success = document.querySelector('.form-success');
+      var success = form.querySelector('.form-success');
+      var error = form.querySelector('.form-error');
 
-      form.addEventListener('submit', function() {
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();
         btn.textContent = 'Sending...';
         btn.disabled = true;
+        error.style.display = 'none';
 
-        // Show success after short delay (iframe submission)
-        setTimeout(function() {
-          btn.style.display = 'none';
-          success.style.display = 'block';
-          form.reset();
-        }, 1000);
+        var body = new URLSearchParams();
+        body.set('entry.1858477453',
+          'Name: ' + document.getElementById('name').value + '\n' +
+          'Email: ' + document.getElementById('email').value + '\n\n' +
+          document.getElementById('message').value);
+
+        // Google Forms doesn't allow reading the response (no-cors), so this
+        // only detects requests that fail to reach Google. If the form's
+        // questions change, update the entry ID above and send a test message.
+        fetch(form.action, { method: 'POST', mode: 'no-cors', body: body })
+          .then(function() {
+            btn.style.display = 'none';
+            success.style.display = 'block';
+            form.reset();
+          })
+          .catch(function() {
+            btn.textContent = 'Send Message';
+            btn.disabled = false;
+            error.style.display = 'block';
+          });
       });
     });
   </script>
