@@ -51,36 +51,59 @@
       );
     </script>
     <!--end of Navigation bar-->
-    <aside style="background-image: url(img/profile_big.jpg);"></aside>
+    <aside style="background-image: url(img/profile.jpeg);"></aside>
     <main>
-      <h1 class="mb-4">Get in Touch</h1>
-      <p class="mb-4">I'd love to hear from you. Whether you want to discuss AI governance, collaborate on research, or just say hello, feel free to reach out.</p>
+      <h1 class="mb-3">Let's talk</h1>
+      <p class="contact-intro">I'm especially keen to hear from people working on frontier AI safety, evaluation, measurement, or governance. Collaborations and plain hellos are welcome too.</p>
 
-      <p class="mb-5">
-        <a href="https://www.linkedin.com/in/ian-eisenberg-aa17b594/" class="mr-3 fa fa-linkedin fa-2x"></a>
-        <a href="https://twitter.com/Ian_Eisenberg" class="mr-3 fa fa-twitter fa-2x"></a>
-        <a href="https://scholar.google.com/citations?user=K--e-R4AAAAJ&hl=en" class="mr-3 ai ai-google-scholar ai-2x"></a>
-        <a href="https://github.com/IanEisenberg" class="mr-3 fa fa-github fa-2x"></a>
-        <a href="https://www.instagram.com/ianweisenberg/" class="mr-3 fa fa-instagram fa-2x"></a>
-      </p>
-
-      <form class="contact-form fade-in" id="contact-form" action="https://docs.google.com/forms/d/e/1FAIpQLSeCHAQWcjh4BvSUpt6UZLGun6pru5c5IhKR7Rmko5Q7i8tTWw/formResponse" method="POST" target="hidden_iframe">
-        <div class="form-group">
-          <label for="name">Name</label>
-          <input type="text" id="name" name="entry.2005620554" required>
+      <form class="contact-form fade-in" id="contact-form" action="https://docs.google.com/forms/d/e/1FAIpQLSeCHAQWcjh4BvSUpt6UZLGun6pru5c5IhKR7Rmko5Q7i8tTWw/formResponse" method="POST">
+        <!-- The Google Form has a single question (entry.1858477453). The script
+             below packs topic, name, email and message into it. -->
+        <fieldset>
+          <legend>What's it about?</legend>
+          <div class="chips">
+            <input type="radio" name="topic" id="topic-safety" value="Frontier AI Safety" checked><label for="topic-safety">Frontier AI Safety</label>
+            <input type="radio" name="topic" id="topic-salon" value="Ai Salon"><label for="topic-salon">Ai Salon</label>
+            <input type="radio" name="topic" id="topic-other" value="Something Else"><label for="topic-other">Something Else</label>
+          </div>
+        </fieldset>
+        <div class="field-wrap" id="subject-wrap" hidden>
+          <label class="field-label" for="subject">Subject</label>
+          <input type="text" id="subject" pattern=".*\S.*" title="Please enter a subject" disabled>
         </div>
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="entry.1045781291" required>
+        <div class="field-row">
+          <div class="field-wrap">
+            <label class="field-label" for="name">Name</label>
+            <input type="text" id="name" autocomplete="name" required>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label" for="email">Email</label>
+            <input type="email" id="email" autocomplete="email" required>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="message">Message</label>
-          <textarea id="message" name="entry.839337160" required></textarea>
+        <div class="field-wrap">
+          <label class="field-label" for="message">Message</label>
+          <textarea id="message" name="entry.1858477453" required placeholder="What are you working on, and where could we help each other?"></textarea>
         </div>
-        <button type="submit" id="submit-btn">Send Message</button>
-        <p class="form-success" style="display:none; color:#2ecc71; margin-top:1rem;">Thanks! Your message has been sent.</p>
+        <button class="contact-send" type="submit" id="submit-btn">Send message</button>
+        <p class="contact-error" id="contact-error" role="alert" hidden>Your message couldn't be sent. Please try again, or use one of the options below.</p>
       </form>
-      <iframe name="hidden_iframe" style="display:none;"></iframe>
+
+      <div class="contact-sent" id="contact-sent" role="status" hidden>
+        <h2>Thanks, <span id="sent-name"></span>.</h2>
+        <p>Your message about <strong id="sent-about"></strong> is on its way. I'll reply to <span id="sent-email"></span>.</p>
+        <button type="button" class="contact-again" id="contact-again">Send another</button>
+      </div>
+
+      <div class="contact-routes">
+        <h2>Prefer another route?</h2>
+        <ul>
+          <li><span class="fa fa-envelope" aria-hidden="true"></span><a href="mailto:Ian.W.Eisenberg@gmail.com">Email me directly</a></li>
+          <li><span class="fa fa-linkedin" aria-hidden="true"></span><a href="https://www.linkedin.com/in/ian-eisenberg-aa17b594/">Connect on LinkedIn</a></li>
+          <li><span class="fa fa-users" aria-hidden="true"></span><a href="https://aisalon.xyz/">Join an Ai Salon conversation</a></li>
+        </ul>
+        <p class="also">Also on <a href="https://scholar.google.com/citations?user=K--e-R4AAAAJ&hl=en">Google Scholar</a>, <a href="https://github.com/IanEisenberg">GitHub</a>, <a href="https://twitter.com/Ian_Eisenberg">Twitter</a> and <a href="https://www.instagram.com/ianweisenberg/">Instagram</a>.</p>
+      </div>
     </main>
   </div>
 
@@ -108,18 +131,82 @@
       // Handle form submission
       var form = document.getElementById('contact-form');
       var btn = document.getElementById('submit-btn');
-      var success = document.querySelector('.form-success');
+      var error = document.getElementById('contact-error');
+      var sent = document.getElementById('contact-sent');
+      var message = document.getElementById('message');
+      var subject = document.getElementById('subject');
+      var prompts = {
+        'Frontier AI Safety': 'What are you working on, and where could we help each other?',
+        'Ai Salon': 'Want to attend, host, or start a chapter? Tell me where you are.',
+        'Something Else': "What's on your mind?"
+      };
 
-      form.addEventListener('submit', function() {
+      function selectedTopic() {
+        return form.querySelector('[name=topic]:checked').value;
+      }
+
+      function showTopic() {
+        var topic = selectedTopic();
+        var other = topic === 'Something Else';
+        message.placeholder = prompts[topic];
+        // The subject field only exists, and is only required, for "Something Else".
+        document.getElementById('subject-wrap').hidden = !other;
+        subject.disabled = !other;
+        subject.required = other;
+      }
+
+      form.addEventListener('change', function(event) {
+        if (event.target.name === 'topic') showTopic();
+      });
+      // Browsers may restore the selected topic after a reload or back navigation.
+      showTopic();
+      window.addEventListener('pageshow', showTopic);
+
+      document.getElementById('contact-again').addEventListener('click', function() {
+        sent.hidden = true;
+        form.hidden = false;
+      });
+
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();
         btn.textContent = 'Sending...';
         btn.disabled = true;
+        error.hidden = true;
 
-        // Show success after short delay (iframe submission)
-        setTimeout(function() {
-          btn.style.display = 'none';
-          success.style.display = 'block';
-          form.reset();
-        }, 1000);
+        var topic = selectedTopic();
+        var other = topic === 'Something Else';
+        var name = document.getElementById('name').value;
+        var email = document.getElementById('email').value;
+        var body = new URLSearchParams();
+        body.set('entry.1858477453',
+          'Topic: ' + topic + (other ? ' - ' + subject.value.trim() : '') + '\n' +
+          'Name: ' + name + '\n' +
+          'Email: ' + email + '\n\n' +
+          message.value);
+
+        function ready() {
+          btn.textContent = 'Send message';
+          btn.disabled = false;
+        }
+
+        // Google Forms doesn't allow reading the response (no-cors), so this
+        // only detects requests that fail to reach Google. If the form's
+        // questions change, update the entry ID above and send a test message.
+        fetch(form.action, { method: 'POST', mode: 'no-cors', body: body })
+          .then(function() {
+            document.getElementById('sent-name').textContent = name;
+            document.getElementById('sent-email').textContent = email;
+            document.getElementById('sent-about').textContent = other ? subject.value.trim() : topic;
+            form.reset();
+            showTopic();
+            ready();
+            form.hidden = true;
+            sent.hidden = false;
+          })
+          .catch(function() {
+            ready();
+            error.hidden = false;
+          });
       });
     });
   </script>
