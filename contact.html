@@ -57,8 +57,9 @@
       <p class="contact-intro">I'm especially keen to hear from people working on frontier AI safety, evaluation, measurement, or governance. Collaborations and plain hellos are welcome too.</p>
 
       <form class="contact-form fade-in" id="contact-form" action="https://docs.google.com/forms/d/e/1FAIpQLSeCHAQWcjh4BvSUpt6UZLGun6pru5c5IhKR7Rmko5Q7i8tTWw/formResponse" method="POST">
-        <!-- The Google Form has a single question (entry.1858477453). The script
-             below packs topic, name, email and message into it. -->
+        <!-- The Google Form has a required email field (emailAddress) and a single
+             question (entry.1858477453). The script below fills the first with the
+             visitor's email and packs topic, name, email and message into the second. -->
         <fieldset>
           <legend>What's it about?</legend>
           <div class="chips">
@@ -67,6 +68,7 @@
             <input type="radio" name="topic" id="topic-other" value="Something Else"><label for="topic-other">Something Else</label>
           </div>
         </fieldset>
+        <p class="contact-note" id="salon-note" aria-live="polite" hidden>Want to get involved in a chapter? <a href="https://aisalon.xyz/host">Start here</a>. For anything else about the Ai Salon, send a message below.</p>
         <div class="field-wrap" id="subject-wrap" hidden>
           <label class="field-label" for="subject">Subject</label>
           <input type="text" id="subject" pattern=".*\S.*" title="Please enter a subject" disabled>
@@ -137,7 +139,7 @@
       var subject = document.getElementById('subject');
       var prompts = {
         'Frontier AI Safety': 'What are you working on, and where could we help each other?',
-        'Ai Salon': 'Want to attend, host, or start a chapter? Tell me where you are.',
+        'Ai Salon': 'What would you like to know about the Ai Salon?',
         'Something Else': "What's on your mind?"
       };
 
@@ -149,6 +151,7 @@
         var topic = selectedTopic();
         var other = topic === 'Something Else';
         message.placeholder = prompts[topic];
+        document.getElementById('salon-note').hidden = topic !== 'Ai Salon';
         // The subject field only exists, and is only required, for "Something Else".
         document.getElementById('subject-wrap').hidden = !other;
         subject.disabled = !other;
@@ -178,6 +181,8 @@
         var name = document.getElementById('name').value;
         var email = document.getElementById('email').value;
         var body = new URLSearchParams();
+        // The form also collects the responder's email as a required field.
+        body.set('emailAddress', email);
         body.set('entry.1858477453',
           'Topic: ' + topic + (other ? ' - ' + subject.value.trim() : '') + '\n' +
           'Name: ' + name + '\n' +
