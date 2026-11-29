@@ -57,8 +57,9 @@
       <p class="contact-intro">I'm especially keen to hear from people working on frontier AI safety, evaluation, measurement, or governance. Collaborations and plain hellos are welcome too.</p>
 
       <form class="contact-form fade-in" id="contact-form" action="https://docs.google.com/forms/d/e/1FAIpQLSeCHAQWcjh4BvSUpt6UZLGun6pru5c5IhKR7Rmko5Q7i8tTWw/formResponse" method="POST">
-        <!-- The Google Form has a single question (entry.1858477453). The script
-             below packs topic, name, email and message into it. -->
+        <!-- The Google Form has a required email field (emailAddress) and a single
+             question (entry.1858477453). The script below fills the first with the
+             visitor's email and packs topic, name, email and message into the second. -->
         <fieldset>
           <legend>What's it about?</legend>
           <div class="chips">
@@ -178,6 +179,8 @@
         var name = document.getElementById('name').value;
         var email = document.getElementById('email').value;
         var body = new URLSearchParams();
+        // The form also collects the responder's email as a required field.
+        body.set('emailAddress', email);
         body.set('entry.1858477453',
           'Topic: ' + topic + (other ? ' - ' + subject.value.trim() : '') + '\n' +
           'Name: ' + name + '\n' +
