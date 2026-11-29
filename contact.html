@@ -68,6 +68,7 @@
             <input type="radio" name="topic" id="topic-other" value="Something Else"><label for="topic-other">Something Else</label>
           </div>
         </fieldset>
+        <p class="contact-note" id="salon-note" aria-live="polite" hidden>Want to get involved in a chapter? <a href="https://aisalon.xyz/host">Start here</a>. For anything else about the Ai Salon, send a message below.</p>
         <div class="field-wrap" id="subject-wrap" hidden>
           <label class="field-label" for="subject">Subject</label>
           <input type="text" id="subject" pattern=".*\S.*" title="Please enter a subject" disabled>
@@ -138,7 +139,7 @@
       var subject = document.getElementById('subject');
       var prompts = {
         'Frontier AI Safety': 'What are you working on, and where could we help each other?',
-        'Ai Salon': 'Want to attend, host, or start a chapter? Tell me where you are.',
+        'Ai Salon': 'What would you like to know about the Ai Salon?',
         'Something Else': "What's on your mind?"
       };
 
@@ -150,6 +151,7 @@
         var topic = selectedTopic();
         var other = topic === 'Something Else';
         message.placeholder = prompts[topic];
+        document.getElementById('salon-note').hidden = topic !== 'Ai Salon';
         // The subject field only exists, and is only required, for "Something Else".
         document.getElementById('subject-wrap').hidden = !other;
         subject.disabled = !other;
